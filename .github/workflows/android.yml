@@ -24,7 +24,7 @@ jobs:
         run: |
           if [ '${{ github.ref }}' = 'refs/heads/main' ]; then
             echo "IS_CI_RELEASE=true" >> "${GITHUB_ENV}"
-            echo '::set-output name=value::true'
+            echo 'value=true' >> "${GITHUB_OUTPUT}"
           fi
       - name: Optionally unpack secrets
         if: steps.is-release.outputs.value
@@ -41,18 +41,20 @@ jobs:
           ANDROID_SIGNING_PASSWORD: ${{ secrets.android_signing_password }}
         run: ./gradlew
       - name: Generate Release Info
+        if: steps.is-release.outputs.value
         id: generate-release-info
         run: |
           apkanalyzer=./build/android-sdk-root/cmdline-tools/latest/bin/apkanalyzer
           chmod +x $apkanalyzer
           version_code="$($apkanalyzer manifest version-code app/build/outputs/apk/release/app-release.apk)"
-          echo "::set-output name=tag::${version_code}"
+          echo "tag=${version_code}" >> "$GITHUB_OUTPUT"
 
-          git_log="$(git log $(git describe --tags --abbrev=0)..HEAD --format='format:%C(auto)%h %s')"
-          git_log="${git_log//'%'/'%25'}"
-          git_log="${git_log//$'\n'/'%0A'}"
-          git_log="${git_log//$'\r'/'%0D'}"
-          echo "::set-output name=body::${git_log}"
+          {
+            echo 'body<<EOF'
+            git log "$(git describe --tags --abbrev=0)..HEAD" --format='format:%C(auto)%h %s'
+            echo
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
       - name: GitHub Release
         if: steps.is-release.outputs.value
         uses: ncipollo/release-action@v1
