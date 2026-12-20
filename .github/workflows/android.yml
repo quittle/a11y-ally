@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -28,10 +30,13 @@ jobs:
           fi
       - name: Optionally unpack secrets
         if: steps.is-release.outputs.value
+        env:
+          ENCRYPTION_KEY: ${{ secrets.encryption_key }}
+          ENCRYPTION_IV: ${{ secrets.encryption_iv }}
         run: |
           openssl aes-256-cbc \
-            -K '${{ secrets.encryption_key }}' \
-            -iv '${{ secrets.encryption_iv }}' \
+            -K "$ENCRYPTION_KEY" \
+            -iv "$ENCRYPTION_IV" \
             -in config/a11y-ally-secrets.zip.enc \
             -out config/a11y-ally-secrets.zip \
             -d
