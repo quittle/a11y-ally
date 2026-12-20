@@ -39,7 +39,6 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        jcenter()
     }
 
     codeQualityTools {
@@ -59,6 +58,14 @@ allprojects {
 
         cpd {
             enabled false
+        }
+    }
+
+    // detekt's jcommander 1.74 was only published to jcenter, which is gone;
+    // force the oldest version available on Maven Central.
+    configurations.matching { it.name == 'detekt' }.all {
+        resolutionStrategy {
+            force 'com.beust:jcommander:1.82'
         }
     }
 }

@@ -6,32 +6,68 @@ on:
     branches:
       - main
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    env:
+      GRADLE_OPTS: -Dorg.gradle.console=plain
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
+      # Gradle 6.8.3 / AGP 4.1.3 predate current JDKs; 11 is the newest
+      # JDK this toolchain runs on reliably.
+      - name: Set up JDK 11
+        uses: actions/setup-java@v6.3.0
+        with:
+          java-version: 11
+          distribution: temurin
+          cache: gradle
+      - name: Build and Test
+        run: ./gradlew check assembleDebug
+
+  build:
+    name: build
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.test.result }}" = "success"
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GRADLE_OPTS: -Dorg.gradle.console=plain
+      IS_CI_RELEASE: "true"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Set up JDK
-        uses: actions/setup-java@v1
+      - name: Set up JDK 11
+        uses: actions/setup-java@v6.3.0
         with:
-          java-version: 10
-      - name: Determine if release
-        id: is-release
-        run: |
-          if [ '${{ github.ref }}' = 'refs/heads/main' ]; then
-            echo "IS_CI_RELEASE=true" >> "${GITHUB_ENV}"
-            echo '::set-output name=value::true'
-          fi
-      - name: Optionally unpack secrets
-        if: steps.is-release.outputs.value
+          java-version: 11
+          distribution: temurin
+          cache: gradle
+      - name: Unpack secrets
+        env:
+          ENCRYPTION_KEY: ${{ secrets.encryption_key }}
+          ENCRYPTION_IV: ${{ secrets.encryption_iv }}
         run: |
           openssl aes-256-cbc \
-            -K '${{ secrets.encryption_key }}' \
-            -iv '${{ secrets.encryption_iv }}' \
+            -K "$ENCRYPTION_KEY" \
+            -iv "$ENCRYPTION_IV" \
             -in config/a11y-ally-secrets.zip.enc \
             -out config/a11y-ally-secrets.zip \
             -d
@@ -46,15 +82,15 @@ jobs:
           apkanalyzer=./build/android-sdk-root/cmdline-tools/latest/bin/apkanalyzer
           chmod +x $apkanalyzer
           version_code="$($apkanalyzer manifest version-code app/build/outputs/apk/release/app-release.apk)"
-          echo "::set-output name=tag::${version_code}"
+          echo "tag=${version_code}" >> "$GITHUB_OUTPUT"
 
-          git_log="$(git log $(git describe --tags --abbrev=0)..HEAD --format='format:%C(auto)%h %s')"
-          git_log="${git_log//'%'/'%25'}"
-          git_log="${git_log//$'\n'/'%0A'}"
-          git_log="${git_log//$'\r'/'%0D'}"
-          echo "::set-output name=body::${git_log}"
+          {
+            echo 'body<<EOF'
+            git log "$(git describe --tags --abbrev=0)..HEAD" --format='format:%C(auto)%h %s'
+            echo
+            echo 'EOF'
+          } >> "$GITHUB_OUTPUT"
       - name: GitHub Release
-        if: steps.is-release.outputs.value
         uses: ncipollo/release-action@v1
         with:
           tag: v${{ steps.generate-release-info.outputs.tag }}
@@ -62,15 +98,6 @@ jobs:
           artifacts: "app/build/outputs/**/*"
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish to Google Play
-        if: steps.is-release.outputs.value
         env:
           ANDROID_SIGNING_PASSWORD: ${{ secrets.android_signing_password }}
         run: ./gradlew publishApps
-  automerge:
-    needs: build
-    runs-on: ubuntu-latest
-    if: ${{ github.actor == 'dependabot[bot]' }}
-    steps:
-      - uses: fastify/github-action-merge-dependabot@v3.3.0 
-        with:
-          github-token: ${{secrets.DEPENDABOT_PAT}}
