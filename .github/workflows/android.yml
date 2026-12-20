@@ -66,11 +66,3 @@ jobs:
         env:
           ANDROID_SIGNING_PASSWORD: ${{ secrets.android_signing_password }}
         run: ./gradlew publishApps
-  automerge:
-    needs: build
-    runs-on: ubuntu-latest
-    if: ${{ github.actor == 'dependabot[bot]' }}
-    steps:
-      - uses: fastify/github-action-merge-dependabot@v3.3.0 
-        with:
-          github-token: ${{secrets.DEPENDABOT_PAT}}
