@@ -6,12 +6,36 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up JDK 11
+        uses: actions/setup-java@v6.3.0
+        with:
+          java-version: 11
+          distribution: temurin
+          cache: gradle
+      - name: Build and Test
+        run: ./gradlew check assembleDebug
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
-
+    env:
+      IS_CI_RELEASE: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -23,15 +47,7 @@ jobs:
           java-version: 11
           distribution: temurin
           cache: gradle
-      - name: Determine if release
-        id: is-release
-        run: |
-          if [ '${{ github.ref }}' = 'refs/heads/main' ]; then
-            echo "IS_CI_RELEASE=true" >> "${GITHUB_ENV}"
-            echo 'value=true' >> "${GITHUB_OUTPUT}"
-          fi
-      - name: Optionally unpack secrets
-        if: steps.is-release.outputs.value
+      - name: Unpack secrets
         env:
           ENCRYPTION_KEY: ${{ secrets.encryption_key }}
           ENCRYPTION_IV: ${{ secrets.encryption_iv }}
@@ -48,7 +64,6 @@ jobs:
           ANDROID_SIGNING_PASSWORD: ${{ secrets.android_signing_password }}
         run: ./gradlew
       - name: Generate Release Info
-        if: steps.is-release.outputs.value
         id: generate-release-info
         run: |
           apkanalyzer=./build/android-sdk-root/cmdline-tools/latest/bin/apkanalyzer
@@ -63,7 +78,6 @@ jobs:
             echo 'EOF'
           } >> "$GITHUB_OUTPUT"
       - name: GitHub Release
-        if: steps.is-release.outputs.value
         uses: ncipollo/release-action@v1
         with:
           tag: v${{ steps.generate-release-info.outputs.tag }}
@@ -71,7 +85,6 @@ jobs:
           artifacts: "app/build/outputs/**/*"
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish to Google Play
-        if: steps.is-release.outputs.value
         env:
           ANDROID_SIGNING_PASSWORD: ${{ secrets.android_signing_password }}
         run: ./gradlew publishApps
