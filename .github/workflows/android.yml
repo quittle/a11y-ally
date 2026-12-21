@@ -65,6 +65,8 @@ jobs:
         run: ./gradlew
       - name: Generate Release Info
         id: generate-release-info
+        env:
+          APKANALYZER_OPTS: -Dcom.android.sdklib.toolsdir=${{ github.workspace }}/build/android-sdk-root/cmdline-tools/latest
         run: |
           apkanalyzer=./build/android-sdk-root/tools/bin/apkanalyzer
           chmod +x $apkanalyzer
