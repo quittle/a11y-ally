@@ -13,8 +13,8 @@ import com.quittle.a11yally.R
 open class CustomCardView : LinearLayout {
     private data class Attributes(
         val text: CharSequence,
-        @DrawableRes val imageResource: Int,
-        @ColorInt val imageBackgroundColor: Int
+        @param:DrawableRes val imageResource: Int,
+        @param:ColorInt val imageBackgroundColor: Int
     )
 
     private var mTextView: TextView? = null
