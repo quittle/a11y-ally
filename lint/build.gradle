@@ -10,7 +10,7 @@ lint {
     disable 'GradleDependency'
 }
 
-final String lintVersion = '30.4.2'
+final String lintVersion = '31.10.0'
 
 dependencies {
     compileOnly "org.jetbrains.kotlin:kotlin-stdlib:$KOTLIN_VERSION"

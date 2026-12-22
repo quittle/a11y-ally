@@ -10,7 +10,7 @@ buildscript {
 plugins {
     id 'com.github.triplet.play' version '3.8.6'
     id 'com.quittle.android-emulator' version '0.4.5'
-    id 'com.quittle.svg-2-android-vector' version '0.0.6'
+    id 'com.quittle.svg-2-android-vector' version '0.3.0'
     id 'com.diffplug.image-grinder' version '2.2.2'
 }
 
@@ -95,6 +95,8 @@ android {
         warningsAsErrors true
         abortOnError true
         disable 'GradleDependency', 'AllowBackup', 'GoogleAppIndexingWarning', 'VectorRaster', 'IconLauncherShape', 'VectorPath'
+        // New in lint 31.10 (AGP 8.10); not adopting these suggestions here
+        disable 'AndroidGradlePluginVersion', 'NotifyDataSetChanged', 'UseKtx'
         // Temporary while SVG 2 Android Vector plugin does not hide the SVGs from the linter
         disable 'UnusedResources'
     }
@@ -110,7 +112,7 @@ android {
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
-        main.res.srcDirs += [customResDir, customResDirFg, customResDirBg]
+        main.res.srcDirs += [customResDir, customResDirFg, customResDirBg, new File(buildDir, 'android-vector-resources/main')]
         test.java.srcDirs += 'src/test/kotlin'
         androidTest.java.srcDirs += 'src/androidTest/kotlin'
         androidTest.res.srcDirs += 'src/androidTest/res'
@@ -120,6 +122,13 @@ android {
         exclude 'META-INF/LICENSE.md'
         exclude 'META-INF/LICENSE-notice.md'
     }
+}
+
+// svg-2-android-vector 0.3.0 registers its output too late for AGP 8 to
+// merge it, so the output directory is added to the main res source dirs
+// above; order resource merging after the conversion tasks here.
+tasks.matching { it.name ==~ /merge.*Resources/ }.configureEach {
+    dependsOn 'ConvertSvgToXml'
 }
 
 androidComponents {
