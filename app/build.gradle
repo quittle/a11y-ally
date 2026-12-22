@@ -8,8 +8,8 @@ buildscript {
 }
 
 plugins {
-    id 'com.github.triplet.play' version '3.3.0'
-    id 'com.quittle.android-emulator' version '0.4.3'
+    id 'com.github.triplet.play' version '3.8.6'
+    id 'com.quittle.android-emulator' version '0.4.5'
     id 'com.quittle.svg-2-android-vector' version '0.0.6'
     id 'com.diffplug.image-grinder' version '2.2.2'
 }
@@ -29,7 +29,8 @@ apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
 
 android {
-    compileSdkVersion 30
+    namespace 'com.quittle.a11yally'
+    compileSdk 33
 
     signingConfigs {
         if (IS_CI_RELEASE) {
@@ -73,8 +74,11 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion 21
-        targetSdkVersion 30
+        applicationId 'com.quittle.a11yally'
+        versionCode 1
+        versionName '0.0.0'
+        minSdk 21
+        targetSdk 30
 
         buildConfigField('@androidx.annotation.NonNull String', 'TAG', '"A11yAlly"')
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
@@ -108,8 +112,15 @@ android {
         androidTest.res.srcDirs += 'src/androidTest/res'
     }
 
-    onVariantProperties {
-        for (output in outputs) {
+    packagingOptions {
+        exclude 'META-INF/LICENSE.md'
+        exclude 'META-INF/LICENSE-notice.md'
+    }
+}
+
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        for (output in variant.outputs) {
             // Must be stored outside the provider to prevent an infinite loop
             final String origVersionName = output.versionName.get()
 
@@ -123,11 +134,6 @@ android {
 
             output.versionName.set(processedVersionCode)
         }
-    }
-
-    packagingOptions {
-        exclude 'META-INF/LICENSE.md'
-        exclude 'META-INF/LICENSE-notice.md'
     }
 }
 
@@ -269,7 +275,6 @@ tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).all {
     kotlinOptions {
         allWarningsAsErrors = true
         freeCompilerArgs += [
-                '-opt-in=kotlin.Experimental',
                 '-opt-in=kotlin.RequiresOptIn'
         ]
     }

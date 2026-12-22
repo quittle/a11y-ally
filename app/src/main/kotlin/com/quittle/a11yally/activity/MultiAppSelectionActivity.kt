@@ -12,6 +12,7 @@ import com.quittle.a11yally.R
 import com.quittle.a11yally.adapter.CheckboxAdapter
 import com.quittle.a11yally.adapter.CheckboxAdapter.Companion.CheckboxAdapterEntry
 import com.quittle.a11yally.adapter.CheckboxAdapter.Companion.CheckboxAdapterState
+import com.quittle.a11yally.base.getInstalledApplicationsCompat
 import com.quittle.a11yally.preferences.PreferenceProvider
 
 class MultiAppSelectionActivity : FixedContentActivity() {
@@ -138,6 +139,6 @@ class MultiAppSelectionActivity : FixedContentActivity() {
     }
 
     private fun getAllInstalledApplications(): Collection<ApplicationInfo> {
-        return packageManager.getInstalledApplications(0)
+        return packageManager.getInstalledApplicationsCompat()
     }
 }

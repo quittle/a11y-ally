@@ -1,5 +1,6 @@
 package com.quittle.a11yally.analyzer
 
+import android.os.Build
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
@@ -105,11 +106,16 @@ abstract class AccessibilityAnalyzer : LifecycleAccessibilityService() {
     override fun onInterrupt() {}
 
     private fun recycleAndClearNodes() {
-        mCachedNodes.iterator().forEach {
-            try {
-                it.recycle()
-            } catch (e: IllegalStateException) {
-                Log.w(TAG, "Unable to recycle node", e)
+        // AccessibilityNodeInfo.recycle() was deprecated in API 33, where nodes are
+        // garbage collected instead; before that it still needs to be called.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            mCachedNodes.iterator().forEach {
+                try {
+                    @Suppress("DEPRECATION")
+                    it.recycle()
+                } catch (e: IllegalStateException) {
+                    Log.w(TAG, "Unable to recycle node", e)
+                }
             }
         }
         mCachedNodes.clear()

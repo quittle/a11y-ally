@@ -27,16 +27,16 @@ class ExtensionsKtTest {
         val value = "value"
         val builder = ParametersBuilder()
 
-        assertNull(builder.bundle.get(key))
+        assertNull(builder.bundle.getString(key))
 
         builder.param(key, null)
-        assertNull(builder.bundle.get(key), "Setting to null shouldn't do anything or throw")
+        assertNull(builder.bundle.getString(key), "Setting to null shouldn't do anything or throw")
 
         val cs: CharSequence = StringBuffer(value)
         builder.param(key, cs)
-        assertEquals(value, builder.bundle.get(key), "Value should be set")
+        assertEquals(value, builder.bundle.getString(key), "Value should be set")
 
         builder.param(key, null)
-        assertEquals(value, builder.bundle.get(key), "Value should not be cleared")
+        assertEquals(value, builder.bundle.getString(key), "Value should not be cleared")
     }
 }
