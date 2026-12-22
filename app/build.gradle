@@ -112,7 +112,7 @@ android {
 
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
-        main.res.srcDirs += [customResDir, customResDirFg, customResDirBg]
+        main.res.srcDirs += [customResDir, customResDirFg, customResDirBg, new File(buildDir, 'android-vector-resources/main')]
         test.java.srcDirs += 'src/test/kotlin'
         androidTest.java.srcDirs += 'src/androidTest/kotlin'
         androidTest.res.srcDirs += 'src/androidTest/res'
@@ -124,6 +124,13 @@ android {
             excludes += 'META-INF/LICENSE-notice.md'
         }
     }
+}
+
+// svg-2-android-vector 0.3.0 registers its output too late for AGP 8 to
+// merge it, so the output directory is added to the main res source dirs
+// above; order resource merging after the conversion tasks here.
+tasks.matching { it.name ==~ /merge.*Resources/ }.configureEach {
+    dependsOn 'ConvertSvgToXml'
 }
 
 androidComponents {
