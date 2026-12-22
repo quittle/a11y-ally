@@ -2,8 +2,8 @@ import org.gradle.util.VersionNumber
 
 buildscript {
     ext {
-        KOTLIN_VERSION = '1.9.25'
-        ANDROID_GRADLE_VERSION = '7.4.2'
+        KOTLIN_VERSION = '2.2.10'
+        ANDROID_GRADLE_VERSION = '8.10.0'
         JUNIT_VERSION = '5.9.1'
         QUALITY_TOOLS_VERSION = '0.22.0'
 
@@ -83,3 +83,16 @@ task subprojectDefaultTasks {
 }
 
 defaultTasks 'subprojectDefaultTasks'
+
+// Gradle 8 implicit-dependency validation: vanniktech 0.22's detektCheck
+// defaults its @InputDirectory to the whole project directory, which
+// contains other tasks' outputs (build/). Point it at src/ instead; that
+// is where all Kotlin sources live. projectsEvaluated so this runs after
+// the plugin's own task configuration, which would overwrite it.
+gradle.projectsEvaluated {
+    allprojects {
+        tasks.matching { it.name == 'detektCheck' }.configureEach {
+            inputFile = project.file('src')
+        }
+    }
+}

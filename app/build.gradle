@@ -2,15 +2,15 @@ buildscript {
     project.ext.TEST_BUILD_TYPE = project.properties.get('testBuildType', 'debug')
 
     dependencies {
-        classpath 'com.google.gms:google-services:4.3.14'
-        classpath 'com.google.firebase:firebase-crashlytics-gradle:2.9.2'
+        classpath 'com.google.gms:google-services:4.4.2'
+        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.3'
     }
 }
 
 plugins {
-    id 'com.github.triplet.play' version '3.8.6'
+    id 'com.github.triplet.play' version '3.12.2'
     id 'com.quittle.android-emulator' version '0.4.5'
-    id 'com.quittle.svg-2-android-vector' version '0.0.6'
+    id 'com.quittle.svg-2-android-vector' version '0.3.0'
     id 'com.diffplug.image-grinder' version '2.2.2'
 }
 
@@ -30,7 +30,11 @@ apply plugin: 'com.google.firebase.crashlytics'
 
 android {
     namespace 'com.quittle.a11yally'
-    compileSdk 33
+    compileSdk 35
+
+    buildFeatures {
+        buildConfig true
+    }
 
     signingConfigs {
         if (IS_CI_RELEASE) {
@@ -87,10 +91,12 @@ android {
         testApplicationId 'com.quittle.a11yally.test'
     }
 
-    lintOptions {
+    lint {
         warningsAsErrors true
         abortOnError true
         disable 'GradleDependency', 'AllowBackup', 'GoogleAppIndexingWarning', 'VectorRaster', 'IconLauncherShape', 'VectorPath'
+        // New in lint 31.10 (AGP 8.10); not adopting these suggestions here
+        disable 'AndroidGradlePluginVersion', 'NotifyDataSetChanged', 'UseKtx'
         // Temporary while SVG 2 Android Vector plugin does not hide the SVGs from the linter
         disable 'UnusedResources'
     }
@@ -112,9 +118,11 @@ android {
         androidTest.res.srcDirs += 'src/androidTest/res'
     }
 
-    packagingOptions {
-        exclude 'META-INF/LICENSE.md'
-        exclude 'META-INF/LICENSE-notice.md'
+    packaging {
+        resources {
+            excludes += 'META-INF/LICENSE.md'
+            excludes += 'META-INF/LICENSE-notice.md'
+        }
     }
 }
 
@@ -140,10 +148,10 @@ androidComponents {
 dependencies {
     lintChecks project(path: ':lint')
 
-    api "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$KOTLIN_VERSION"
+    api "org.jetbrains.kotlin:kotlin-stdlib:$KOTLIN_VERSION"
 
     implementation "org.jetbrains.kotlin:kotlin-reflect:$KOTLIN_VERSION"
-    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.3-native-mt'
+    implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0'
     implementation 'androidx.lifecycle:lifecycle-service:2.3.1'
     implementation 'androidx.preference:preference-ktx:1.1.1'
     implementation 'androidx.annotation:annotation:1.5.0'
@@ -203,7 +211,9 @@ imageGrinder {
     // Unable to add a non-src directory for the GPP plugin so we have to copy the generated icon
     // into the expected directory after generating the resources, but before publishing them.
     // https://github.com/Triple-T/gradle-play-publisher/issues/521
-    afterEvaluate {
+    // project. qualifier required on Gradle 8: bare afterEvaluate is treated
+    // as an imageGrinder task name instead of Project.afterEvaluate.
+    project.afterEvaluate {
         generatePlayIconHack {
             final File playDir = project.tasks['generateReleasePlayResources'].resDir.getAsFile().get()
             srcDir = file('src/main/custom-res')
@@ -273,6 +283,9 @@ tasks.withType(JavaCompile) {
 
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).all {
     kotlinOptions {
+        // Kotlin 2.2 defaults jvmTarget to the JDK version (17), which is
+        // inconsistent with compileOptions 1.8 above.
+        jvmTarget = '1.8'
         allWarningsAsErrors = true
         freeCompilerArgs += [
                 '-opt-in=kotlin.RequiresOptIn'
