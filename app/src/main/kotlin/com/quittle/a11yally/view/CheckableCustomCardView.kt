@@ -63,10 +63,10 @@ class CheckableCustomCardView : Checkable, CustomCardView {
 
     private companion object {
         private data class Attributes(
-            @DrawableRes val imageResource: Int,
-            @ColorInt val imageBackgroundColor: Int,
-            @DrawableRes val imageResourceUnchecked: Int,
-            @ColorInt val imageBackgroundColorUnchecked: Int,
+            @param:DrawableRes val imageResource: Int,
+            @param:ColorInt val imageBackgroundColor: Int,
+            @param:DrawableRes val imageResourceUnchecked: Int,
+            @param:ColorInt val imageBackgroundColorUnchecked: Int,
             val checked: Boolean,
             val preferenceKey: String?
         )
@@ -94,6 +94,7 @@ class CheckableCustomCardView : Checkable, CustomCardView {
             with(context.obtainStyledAttributes(attrs, R.styleable.CustomCardView)) {
                 imageResource = getResourceId(R.styleable.CustomCardView_image, 0)
                 imageBackgroundColor = getColor(R.styleable.CustomCardView_imageBackgroundColor, 0)
+                recycle()
             }
 
             @DrawableRes val imageResourceUnchecked: Int

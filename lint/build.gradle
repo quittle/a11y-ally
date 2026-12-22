@@ -2,7 +2,7 @@ apply plugin: 'java-library'
 apply plugin: 'kotlin' // Required for com.vanniktech.code.quality.tools to generate kotlin tasks
 apply plugin: 'com.android.lint'
 
-lintOptions {
+lint {
     htmlReport true
     textReport true
     warningsAsErrors true
@@ -13,7 +13,7 @@ lintOptions {
 final String lintVersion = '30.4.2'
 
 dependencies {
-    compileOnly "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$KOTLIN_VERSION"
+    compileOnly "org.jetbrains.kotlin:kotlin-stdlib:$KOTLIN_VERSION"
     compileOnly "org.jetbrains.kotlin:kotlin-reflect:$KOTLIN_VERSION"
     compileOnly "com.android.tools.lint:lint-api:$lintVersion"
     compileOnly "com.android.tools.lint:lint-checks:$lintVersion"
@@ -22,10 +22,10 @@ dependencies {
 defaultTasks 'test', 'check', 'assemble'
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).all {
-    kotlinOptions.jvmTarget = '11'
+    kotlinOptions.jvmTarget = '17'
 }

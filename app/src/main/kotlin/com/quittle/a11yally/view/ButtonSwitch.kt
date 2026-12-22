@@ -70,6 +70,7 @@ class ButtonSwitch : LinearLayoutCompat {
                     mBackgroundTint = getColor(R.styleable.ButtonSwitch_backgroundTint, 0)
                     mDividerDrawableResource =
                         getResourceId(R.styleable.ButtonSwitch_dividerDrawable, 0)
+                    recycle()
                 }
             } else {
                 mText = null
@@ -172,7 +173,7 @@ class ButtonSwitch : LinearLayoutCompat {
                     )
                     wrapper.background.colorFilter = colorFilter
                 }
-                Build.VERSION.SDK_INT > Build.VERSION_CODES.LOLLIPOP -> {
+                else -> {
                     val tintList = ViewCompat.getBackgroundTintList(this)
                     ViewCompat.setBackgroundTintList(wrapper, tintList)
                 }

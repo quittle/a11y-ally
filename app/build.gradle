@@ -32,6 +32,10 @@ android {
     namespace 'com.quittle.a11yally'
     compileSdk 33
 
+    buildFeatures {
+        buildConfig true
+    }
+
     signingConfigs {
         if (IS_CI_RELEASE) {
             final String androidSigningPassword = System.getenv('ANDROID_SIGNING_PASSWORD')
@@ -87,7 +91,7 @@ android {
         testApplicationId 'com.quittle.a11yally.test'
     }
 
-    lintOptions {
+    lint {
         warningsAsErrors true
         abortOnError true
         disable 'GradleDependency', 'AllowBackup', 'GoogleAppIndexingWarning', 'VectorRaster', 'IconLauncherShape', 'VectorPath'
@@ -140,7 +144,7 @@ androidComponents {
 dependencies {
     lintChecks project(path: ':lint')
 
-    api "org.jetbrains.kotlin:kotlin-stdlib-jdk7:$KOTLIN_VERSION"
+    api "org.jetbrains.kotlin:kotlin-stdlib:$KOTLIN_VERSION"
 
     implementation "org.jetbrains.kotlin:kotlin-reflect:$KOTLIN_VERSION"
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.6.3-native-mt'
@@ -203,7 +207,9 @@ imageGrinder {
     // Unable to add a non-src directory for the GPP plugin so we have to copy the generated icon
     // into the expected directory after generating the resources, but before publishing them.
     // https://github.com/Triple-T/gradle-play-publisher/issues/521
-    afterEvaluate {
+    // project. qualifier: bare afterEvaluate is treated as an imageGrinder
+    // task name on Gradle 8 instead of Project.afterEvaluate.
+    project.afterEvaluate {
         generatePlayIconHack {
             final File playDir = project.tasks['generateReleasePlayResources'].resDir.getAsFile().get()
             srcDir = file('src/main/custom-res')
@@ -273,6 +279,7 @@ tasks.withType(JavaCompile) {
 
 tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).all {
     kotlinOptions {
+        jvmTarget = '1.8'
         allWarningsAsErrors = true
         freeCompilerArgs += [
                 '-opt-in=kotlin.RequiresOptIn'
