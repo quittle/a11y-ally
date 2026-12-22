@@ -2,11 +2,14 @@ package com.quittle.a11yally.base
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.PorterDuff
 import android.hardware.display.DisplayManager
 import android.os.Build
+import android.os.Bundle
+import android.os.Parcelable
 import android.util.Log
 import android.util.TypedValue
 import android.view.Display
@@ -67,6 +70,24 @@ fun ApplicationInfo.flagged(flag: Int): Boolean {
 
 fun ApplicationInfo.flaggedSystem(): Boolean {
     return flagged(ApplicationInfo.FLAG_SYSTEM)
+}
+
+fun PackageManager.getInstalledApplicationsCompat(): List<ApplicationInfo> {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getInstalledApplications(PackageManager.ApplicationInfoFlags.of(0))
+    } else {
+        @Suppress("DEPRECATION")
+        getInstalledApplications(0)
+    }
+}
+
+inline fun <reified T : Parcelable> Bundle.getParcelableArrayCompat(key: String): Array<T>? {
+    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        getParcelableArray(key, T::class.java)
+    } else {
+        @Suppress("DEPRECATION")
+        getParcelableArray(key)?.map { it as T }?.toTypedArray()
+    }
 }
 
 fun ApplicationInfo.flaggedHasCode(): Boolean {

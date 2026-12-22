@@ -23,6 +23,8 @@ import com.quittle.a11yally.analytics.firebaseAnalytics
 import com.quittle.a11yally.analytics.logSelectItems
 import com.quittle.a11yally.base.RefreshableWeakReference
 import com.quittle.a11yally.base.flaggedHasCode
+import com.quittle.a11yally.base.getInstalledApplicationsCompat
+import com.quittle.a11yally.base.getParcelableArrayCompat
 import com.quittle.a11yally.base.ifElse
 import com.quittle.a11yally.base.orElse
 import com.quittle.a11yally.base.time
@@ -59,7 +61,7 @@ class Welcome2Activity : FixedContentActivity() {
                 // 2. System apps last (most won't be testing a non-debuggable system app)
                 // 3. Then sort by friendly app name
                 // 4. Finally fallback to sort by package name.
-                packageManager.getInstalledApplications(0).filter { app ->
+                packageManager.getInstalledApplicationsCompat().filter { app ->
                     app.flaggedHasCode()
                 }.map {
                     AppInfo(
@@ -232,21 +234,23 @@ class Welcome2Activity : FixedContentActivity() {
 
     private fun getCachedAppListFromBundle(savedInstanceState: Bundle?): List<CheckableAppInfo>? {
         return time(TAG, "Deserializing in %dms") {
-            savedInstanceState?.getParcelableArray("mApps")?.map {
-                (it as ParcelableCheckableAppInfo).let {
-                    CheckableAppInfo(
-                        it.appInfo.let {
-                            AppInfo(
-                                it.label, it.packageName, it.flags,
-                                RefreshableWeakReference {
-                                    packageManager.getApplicationIcon(it.packageName)
-                                }
-                            )
-                        },
-                        it.isChecked
-                    )
+            savedInstanceState
+                ?.getParcelableArrayCompat<ParcelableCheckableAppInfo>("mApps")
+                ?.map {
+                    it.let {
+                        CheckableAppInfo(
+                            it.appInfo.let {
+                                AppInfo(
+                                    it.label, it.packageName, it.flags,
+                                    RefreshableWeakReference {
+                                        packageManager.getApplicationIcon(it.packageName)
+                                    }
+                                )
+                            },
+                            it.isChecked
+                        )
+                    }
                 }
-            }
         }
     }
 

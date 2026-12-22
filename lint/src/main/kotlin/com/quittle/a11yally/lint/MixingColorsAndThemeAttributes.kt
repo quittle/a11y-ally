@@ -51,7 +51,7 @@ class MixingColorsAndThemeAttributes : ResourceXmlDetector() {
             context.report(
                 ISSUE, element, context.getLocation(element),
                 "$containsAttribute uses attribute references while $containsReferenceOrLiteral " +
-                    "uses color literals or references."
+                    "uses color literals or references"
             )
         }
     }
@@ -66,9 +66,8 @@ class MixingColorsAndThemeAttributes : ResourceXmlDetector() {
             id = "MixingColorsAndThemeAttributes",
             briefDescription = "Mixing colors and theme attributes in drawables",
             explanation = """
-                    Some Android versions do not support mixing color references or literals with
-                    theme attributes.
-                    
+                    Some Android versions do not support mixing color references or literals with theme attributes.
+
                     On these platforms, loading the styles results in the following error at runtime.
                     ```
                     java.lang.IllegalArgumentException: color and position arrays must be of equal length
