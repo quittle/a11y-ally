@@ -118,9 +118,11 @@ android {
         androidTest.res.srcDirs += 'src/androidTest/res'
     }
 
-    packagingOptions {
-        exclude 'META-INF/LICENSE.md'
-        exclude 'META-INF/LICENSE-notice.md'
+    packaging {
+        resources {
+            excludes += 'META-INF/LICENSE.md'
+            excludes += 'META-INF/LICENSE-notice.md'
+        }
     }
 }
 
