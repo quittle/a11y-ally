@@ -10,7 +10,7 @@ import com.quittle.a11yally.R
 
 /**
  * [RecyclerView.Adapter] for displaying checkboxes with titles and subtitles. To update the
- * entries, manipulate the values of the state, then call [notifyDataSetChanged] on the recycler
+ * entries, manipulate the values of the state, then call [notifyItemRangeChanged] on the recycler
  * view to update the views. The checked state is handled by the checkbox update by the adapter.
  */
 class CheckboxAdapter(

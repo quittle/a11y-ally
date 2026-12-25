@@ -3,6 +3,7 @@ package com.quittle.a11yally
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
 import com.quittle.a11yally.preferences.PreferenceProvider
@@ -95,20 +96,20 @@ class A11yAllyApplicationTest {
     }
 
     private fun enableHighlightIssues() {
-        sharedPreferences.edit()
-            .putBoolean(context.getString(R.string.pref_highlight_issues), true)
-            .commit()
+        sharedPreferences.edit(commit = true) {
+            putBoolean(context.getString(R.string.pref_highlight_issues), true)
+        }
     }
 
     private fun enableDisplayContentDescriptions() {
-        sharedPreferences.edit()
-            .putBoolean(context.getString(R.string.pref_display_content_descriptions), true)
-            .commit()
+        sharedPreferences.edit(commit = true) {
+            putBoolean(context.getString(R.string.pref_display_content_descriptions), true)
+        }
     }
 
     private fun enableLinearNavigation() {
-        sharedPreferences.edit()
-            .putBoolean(context.getString(R.string.pref_linear_navigation_enabled), true)
-            .commit()
+        sharedPreferences.edit(commit = true) {
+            putBoolean(context.getString(R.string.pref_linear_navigation_enabled), true)
+        }
     }
 }

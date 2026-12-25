@@ -11,6 +11,8 @@ import androidx.annotation.DrawableRes
 import androidx.appcompat.widget.AppCompatButton
 import androidx.appcompat.widget.LinearLayoutCompat
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.content.edit
+import androidx.core.content.withStyledAttributes
 import androidx.core.graphics.BlendModeColorFilterCompat
 import androidx.core.graphics.BlendModeCompat
 import androidx.core.view.ViewCompat
@@ -33,13 +35,13 @@ import com.quittle.a11yally.preferences.PreferenceProvider
  * to enter more in-depth, preference controls.
  */
 class ButtonSwitch : LinearLayoutCompat {
-    private val mText: CharSequence?
-    private val mPreference: String?
-    private val mLayoutPadding: Int
-    private val mDividerPadding: Int
-    private val mDividerWidth: Int
-    @ColorInt private val mBackgroundTint: Int
-    @DrawableRes private val mDividerDrawableResource: Int
+    private var mText: CharSequence? = null
+    private var mPreference: String? = null
+    private var mLayoutPadding: Int = 0
+    private var mDividerPadding: Int = 0
+    private var mDividerWidth: Int = 0
+    @ColorInt private var mBackgroundTint: Int = 0
+    @DrawableRes private var mDividerDrawableResource: Int = 0
     private val mSharedPreferences: SharedPreferences
 
     private lateinit var mTitleButton: AppCompatButton
@@ -54,11 +56,7 @@ class ButtonSwitch : LinearLayoutCompat {
     constructor(context: Context, attrs: AttributeSet?, defStyle: Int) :
         super(context, attrs, defStyle) {
             if (attrs.isNotNull()) {
-                with(
-                    context.obtainStyledAttributes(
-                        attrs, R.styleable.ButtonSwitch, defStyle, 0
-                    )
-                ) {
+                context.withStyledAttributes(attrs, R.styleable.ButtonSwitch, defStyle, 0) {
                     mText = getText(R.styleable.ButtonSwitch_text)
                     mPreference = getString(R.styleable.ButtonSwitch_switchPreference)
                     mLayoutPadding =
@@ -70,16 +68,7 @@ class ButtonSwitch : LinearLayoutCompat {
                     mBackgroundTint = getColor(R.styleable.ButtonSwitch_backgroundTint, 0)
                     mDividerDrawableResource =
                         getResourceId(R.styleable.ButtonSwitch_dividerDrawable, 0)
-                    recycle()
                 }
-            } else {
-                mText = null
-                mPreference = null
-                mLayoutPadding = 0
-                mDividerPadding = 0
-                mDividerWidth = 0
-                mBackgroundTint = 0
-                mDividerDrawableResource = 0
             }
 
             mSharedPreferences = PreferenceProvider(context).sharedPreferences
@@ -151,9 +140,9 @@ class ButtonSwitch : LinearLayoutCompat {
                 setPadding(mDividerPadding, mLayoutPadding, mLayoutPadding, mLayoutPadding)
 
                 setOnCheckedChangeListener { _, isChecked: Boolean ->
-                    mSharedPreferences.edit()
-                        .putBoolean(mPreference, isChecked)
-                        .apply()
+                    mSharedPreferences.edit {
+                        putBoolean(mPreference, isChecked)
+                    }
                 }
             }
         }

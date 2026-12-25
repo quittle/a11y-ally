@@ -5,6 +5,8 @@ import android.util.AttributeSet
 import android.widget.Checkable
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
+import androidx.core.content.edit
+import androidx.core.content.withStyledAttributes
 import androidx.preference.PreferenceManager
 import com.quittle.a11yally.R
 import com.quittle.a11yally.base.isNotNull
@@ -82,46 +84,35 @@ class CheckableCustomCardView : Checkable, CustomCardView {
             }
 
             view.mPreferenceKey?.let { preferenceKey ->
-                PreferenceManager.getDefaultSharedPreferences(view.context).edit()
-                    .putBoolean(preferenceKey, isChecked)
-                    ?.apply()
+                PreferenceManager.getDefaultSharedPreferences(view.context).edit {
+                    putBoolean(preferenceKey, isChecked)
+                }
             }
         }
 
         private fun extractAttributes(context: Context, attrs: AttributeSet): Attributes {
-            @DrawableRes val imageResource: Int
-            @ColorInt val imageBackgroundColor: Int
-            with(context.obtainStyledAttributes(attrs, R.styleable.CustomCardView)) {
+            @DrawableRes var imageResource = 0
+            @ColorInt var imageBackgroundColor = 0
+            context.withStyledAttributes(attrs, R.styleable.CustomCardView) {
                 imageResource = getResourceId(R.styleable.CustomCardView_image, 0)
                 imageBackgroundColor = getColor(R.styleable.CustomCardView_imageBackgroundColor, 0)
-                recycle()
             }
 
-            @DrawableRes val imageResourceUnchecked: Int
-            @ColorInt val imageBackgroundColorUnchecked: Int
-            val checked: Boolean
-            val preferenceKey: String?
-            with(context.obtainStyledAttributes(attrs, R.styleable.CheckableCustomCardView)) {
-                imageResourceUnchecked =
-                    getResourceId(R.styleable.CheckableCustomCardView_imageUnchecked, 0)
-                imageBackgroundColorUnchecked =
+            lateinit var attributes: Attributes
+            context.withStyledAttributes(attrs, R.styleable.CheckableCustomCardView) {
+                attributes = Attributes(
+                    imageResource,
+                    imageBackgroundColor,
+                    getResourceId(R.styleable.CheckableCustomCardView_imageUnchecked, 0),
                     getColor(
                         R.styleable.CheckableCustomCardView_imageBackgroundColorUnchecked,
                         0
-                    )
-                checked = getBoolean(R.styleable.CheckableCustomCardView_checked, false)
-                preferenceKey = getString(R.styleable.CheckableCustomCardView_preference_key)
-                recycle()
+                    ),
+                    getBoolean(R.styleable.CheckableCustomCardView_checked, false),
+                    getString(R.styleable.CheckableCustomCardView_preference_key)
+                )
             }
-
-            return Attributes(
-                imageResource,
-                imageBackgroundColor,
-                imageResourceUnchecked,
-                imageBackgroundColorUnchecked,
-                checked,
-                preferenceKey
-            )
+            return attributes
         }
     }
 

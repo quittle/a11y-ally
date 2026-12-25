@@ -14,6 +14,7 @@ import android.util.Log
 import android.view.View
 import android.widget.TextView
 import androidx.annotation.AttrRes
+import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso.onIdle
 import androidx.test.espresso.UiController
@@ -180,9 +181,9 @@ fun fullyTearDownPermissions() {
  */
 @SuppressLint("ApplySharedPref")
 fun clearSharedPreferences() {
-    sharedPreferences().edit()
-        .clear()
-        .commit()
+    sharedPreferences().edit(commit = true) {
+        clear()
+    }
 }
 
 fun sharedPreferences(): SharedPreferences {

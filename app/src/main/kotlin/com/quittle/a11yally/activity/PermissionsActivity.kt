@@ -2,7 +2,6 @@ package com.quittle.a11yally.activity
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -11,6 +10,7 @@ import android.util.Log
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.net.toUri
 import com.quittle.a11yally.BuildConfig
 import com.quittle.a11yally.PermissionsManager
 import com.quittle.a11yally.R
@@ -165,7 +165,7 @@ class PermissionsActivity : FixedContentActivity() {
      * @param targetPackage If true, specifies the A11y Ally package as the uri of the intent
      */
     private fun startActivityIntent(action: String, targetPackage: Boolean) {
-        val uri = targetPackage.ifElse(Uri.parse("package:$packageName"), null)
+        val uri = targetPackage.ifElse("package:$packageName".toUri(), null)
         val intent = Intent(action, uri)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK
         startActivity(intent)

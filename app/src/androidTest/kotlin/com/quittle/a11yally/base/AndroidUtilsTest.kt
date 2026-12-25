@@ -2,6 +2,7 @@ package com.quittle.a11yally.base
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import androidx.core.graphics.createBitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.quittle.a11yally.test.R
 import com.quittle.a11yally.testContext
@@ -17,7 +18,7 @@ class AndroidUtilsTest {
     fun testClearCanvas() {
         val zero: Byte = 0
 
-        val bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        val bitmap = createBitmap(1, 1)
         assertEquals(zero, getFirstByte(bitmap))
 
         val canvas = Canvas(bitmap)

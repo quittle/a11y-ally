@@ -1,8 +1,8 @@
 package com.quittle.a11yally.preferences
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 
 /**
  * Abstraction of a specific preference intended to be consumed only by [PreferenceProvider].
@@ -36,13 +36,10 @@ internal abstract class PreferenceProviderMember<T>(
         return mValue
     }
 
-    // This needs to be suppressed because Lint will not recognize the invocation as part of
-    // the chain and will think the changes were not committed or applied.
-    @SuppressLint("CommitPrefEdits")
     fun setValue(sharedPreferences: SharedPreferences, value: T) {
-        val editor: SharedPreferences.Editor = sharedPreferences.edit()
-        putPrefValue.invoke(editor, mPrefKey, value)
-        editor.apply()
+        sharedPreferences.edit {
+            putPrefValue.invoke(this, mPrefKey, value)
+        }
     }
 
     fun addListener(listener: (T) -> Unit) {

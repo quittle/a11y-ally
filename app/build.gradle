@@ -95,8 +95,6 @@ android {
         warningsAsErrors true
         abortOnError true
         disable 'GradleDependency', 'AllowBackup', 'GoogleAppIndexingWarning', 'VectorRaster', 'IconLauncherShape', 'VectorPath'
-        // New in lint 31.10 (AGP 8.10); not adopting these suggestions here
-        disable 'AndroidGradlePluginVersion', 'NotifyDataSetChanged', 'UseKtx'
         // Temporary while SVG 2 Android Vector plugin does not hide the SVGs from the linter
         disable 'UnusedResources'
     }
