@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Application
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
 import com.quittle.a11yally.R
@@ -55,18 +56,18 @@ class PreferenceProviderTest {
     @Test
     fun testGetValues() {
         preferenceProvider.onResume()
-        sharedPreferences.edit()
-            .putBoolean(context.getString(R.string.pref_service_enabled), true)
-            .putBoolean(context.getString(R.string.pref_display_content_descriptions), true)
-            .putBoolean(context.getString(R.string.pref_linear_navigation_enabled), true)
-            .putBoolean(context.getString(R.string.pref_highlight_issues), true)
-            .putBoolean(context.getString(R.string.pref_highlight_missing_labels), true)
-            .putBoolean(context.getString(R.string.pref_highlight_small_touch_targets), true)
-            .putString(context.getString(R.string.pref_small_touch_target_size), "123")
-            .putBoolean(context.getString(R.string.pref_enable_all_apps), false)
-            .putStringSet(context.getString(R.string.pref_enabled_apps), setOf("a", "b"))
-            .putBoolean(context.getString(R.string.pref_show_tutorial), false)
-            .commit()
+        sharedPreferences.edit(commit = true) {
+            putBoolean(context.getString(R.string.pref_service_enabled), true)
+            putBoolean(context.getString(R.string.pref_display_content_descriptions), true)
+            putBoolean(context.getString(R.string.pref_linear_navigation_enabled), true)
+            putBoolean(context.getString(R.string.pref_highlight_issues), true)
+            putBoolean(context.getString(R.string.pref_highlight_missing_labels), true)
+            putBoolean(context.getString(R.string.pref_highlight_small_touch_targets), true)
+            putString(context.getString(R.string.pref_small_touch_target_size), "123")
+            putBoolean(context.getString(R.string.pref_enable_all_apps), false)
+            putStringSet(context.getString(R.string.pref_enabled_apps), setOf("a", "b"))
+            putBoolean(context.getString(R.string.pref_show_tutorial), false)
+        }
         assertTrue(preferenceProvider.getServiceEnabled())
         assertTrue(preferenceProvider.getDisplayContentDescription())
         assertTrue(preferenceProvider.getLinearNavigationEnabled())
@@ -162,27 +163,27 @@ class PreferenceProviderTest {
         // False by default
         assertFalse(preferenceProvider.getDisplayContentDescription())
 
-        sharedPreferences.edit()
-            .putBoolean(context.getString(R.string.pref_display_content_descriptions), true)
-            .commit()
+        sharedPreferences.edit(commit = true) {
+            putBoolean(context.getString(R.string.pref_display_content_descriptions), true)
+        }
         // Still false because it hasn't been resumed
         assertFalse(preferenceProvider.getDisplayContentDescription())
 
         preferenceProvider.onResume()
         assertTrue(preferenceProvider.getDisplayContentDescription())
 
-        sharedPreferences.edit()
-            .putBoolean(context.getString(R.string.pref_display_content_descriptions), false)
-            .commit()
+        sharedPreferences.edit(commit = true) {
+            putBoolean(context.getString(R.string.pref_display_content_descriptions), false)
+        }
 
         // Back to false due to listener
         assertFalse(preferenceProvider.getDisplayContentDescription())
 
         preferenceProvider.onPause()
 
-        sharedPreferences.edit()
-            .putBoolean(context.getString(R.string.pref_display_content_descriptions), true)
-            .commit()
+        sharedPreferences.edit(commit = true) {
+            putBoolean(context.getString(R.string.pref_display_content_descriptions), true)
+        }
 
         // Not responsive due to listener being paused
         assertFalse(preferenceProvider.getDisplayContentDescription())

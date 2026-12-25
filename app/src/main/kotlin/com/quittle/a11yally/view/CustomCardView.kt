@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
+import androidx.core.content.withStyledAttributes
 import com.quittle.a11yally.R
 
 open class CustomCardView : LinearLayout {
@@ -55,16 +56,15 @@ open class CustomCardView : LinearLayout {
     }
 
     private fun extractAttributes(context: Context, attrs: AttributeSet): Attributes {
-        val text: CharSequence
-        @DrawableRes val imageResource: Int
-        @ColorInt val imageBackgroundColor: Int
-        with(context.obtainStyledAttributes(attrs, R.styleable.CustomCardView)) {
-            text = getText(R.styleable.CustomCardView_text)
-            imageResource = getResourceId(R.styleable.CustomCardView_image, 0)
-            imageBackgroundColor = getColor(R.styleable.CustomCardView_imageBackgroundColor, 0)
-            recycle()
+        lateinit var attributes: Attributes
+        context.withStyledAttributes(attrs, R.styleable.CustomCardView) {
+            attributes = Attributes(
+                getText(R.styleable.CustomCardView_text),
+                getResourceId(R.styleable.CustomCardView_image, 0),
+                getColor(R.styleable.CustomCardView_imageBackgroundColor, 0)
+            )
         }
-        return Attributes(text, imageResource, imageBackgroundColor)
+        return attributes
     }
 
     fun setText(text: CharSequence) {

@@ -11,6 +11,7 @@ import android.os.Handler
 import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowManager
+import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso.onIdle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -27,7 +28,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.runner.RunWith
 import java.io.File
 import java.lang.Thread.sleep
@@ -122,27 +122,23 @@ class AccessibilityItemLoggerTest {
         assertFalse(recordingFile.exists())
 
         // Enable the necessary preferences
-        assertTrue(
-            PreferenceManager(targetContext).sharedPreferences.edit()
-                .clear()
-                .commit()
-        )
-        assertTrue(
-            PreferenceManager(targetContext).sharedPreferences.edit()
-                .putBoolean(targetContext.getString(R.string.pref_service_enabled), true)
-                .putBoolean(targetContext.getString(R.string.pref_highlight_issues), true)
-                .putBoolean(targetContext.getString(R.string.pref_highlight_missing_labels), true)
-                .putBoolean(
-                    targetContext.getString(R.string.pref_highlight_small_touch_targets), true
-                )
-                .putBoolean(targetContext.getString(R.string.pref_enable_all_apps), false)
-                .putStringSet(
-                    targetContext.getString(R.string.pref_enabled_apps),
-                    setOf(testContext.applicationInfo.packageName)
-                )
-                .putString(targetContext.getString(R.string.pref_small_touch_target_size), "30")
-                .commit()
-        )
+        PreferenceManager(targetContext).sharedPreferences.edit(commit = true) {
+            clear()
+        }
+        PreferenceManager(targetContext).sharedPreferences.edit(commit = true) {
+            putBoolean(targetContext.getString(R.string.pref_service_enabled), true)
+            putBoolean(targetContext.getString(R.string.pref_highlight_issues), true)
+            putBoolean(targetContext.getString(R.string.pref_highlight_missing_labels), true)
+            putBoolean(
+                targetContext.getString(R.string.pref_highlight_small_touch_targets), true
+            )
+            putBoolean(targetContext.getString(R.string.pref_enable_all_apps), false)
+            putStringSet(
+                targetContext.getString(R.string.pref_enabled_apps),
+                setOf(testContext.applicationInfo.packageName)
+            )
+            putString(targetContext.getString(R.string.pref_small_touch_target_size), "30")
+        }
 
         onIdle()
 
