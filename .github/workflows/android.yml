@@ -83,6 +83,7 @@ jobs:
           tag: v${{ steps.generate-release-info.outputs.tag }}
           body: ${{ steps.generate-release-info.outputs.body }}
           artifacts: "app/build/outputs/**/*"
+          allowUpdates: true
           token: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish to Google Play
         env:
