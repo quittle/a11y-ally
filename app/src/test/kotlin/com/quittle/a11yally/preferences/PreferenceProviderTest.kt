@@ -195,6 +195,25 @@ class PreferenceProviderTest {
     }
 
     @Test
+    fun testClearResetsToDefaults() {
+        preferenceProvider.onResume()
+        preferenceProvider.setServiceEnabled(true)
+        preferenceProvider.setInspectAllAppsEnabled(false)
+        preferenceProvider.setAppsToInspect(setOf("a", "b"))
+        assertTrue(preferenceProvider.getServiceEnabled())
+        assertFalse(preferenceProvider.getInspectAllAppsEnabled())
+        assertEquals(setOf("a", "b"), preferenceProvider.getAppsToInspect())
+
+        sharedPreferences.edit(commit = true) {
+            clear()
+        }
+
+        assertFalse(preferenceProvider.getServiceEnabled())
+        assertTrue(preferenceProvider.getInspectAllAppsEnabled())
+        assertEquals(emptySet<String>(), preferenceProvider.getAppsToInspect())
+    }
+
+    @Test
     fun testDuplicateLifecycleCallsAreSafe() {
         preferenceProvider.onPause()
         preferenceProvider.onPause()
