@@ -26,6 +26,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.runner.RunWith
+import androidx.appcompat.R as AppCompatR
 
 @SuppressLint("PrivateResource")
 @RunWith(AndroidJUnit4::class)
@@ -72,7 +73,7 @@ class LearnMoreActivityInstrumentationTest {
         onView(withId(R.id.learn_more))
             .perform(scrollTo(), click())
 
-        onView(withContentDescription(R.string.abc_action_bar_up_description))
+        onView(withContentDescription(AppCompatR.string.abc_action_bar_up_description))
             .check(matches(isCompletelyDisplayed()))
             .perform(click())
 
@@ -88,7 +89,7 @@ class LearnMoreActivityInstrumentationTest {
 
         launchActivity(MainActivity::class)
 
-        onView(withContentDescription(R.string.abc_action_menu_overflow_description))
+        onView(withContentDescription(AppCompatR.string.abc_action_menu_overflow_description))
             .perform(click())
 
         onView(withText(R.string.show_learn_more))
@@ -96,7 +97,7 @@ class LearnMoreActivityInstrumentationTest {
 
         assertEquals(LearnMoreActivity::class.java, getCurrentActivity().javaClass)
 
-        onView(withContentDescription(R.string.abc_action_bar_up_description))
+        onView(withContentDescription(AppCompatR.string.abc_action_bar_up_description))
             .perform(click())
 
         assertEquals(MainActivity::class.java, getCurrentActivity().javaClass)

@@ -12,6 +12,7 @@ import android.view.Window
 import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.core.content.edit
+import androidx.core.view.WindowCompat
 import androidx.preference.PreferenceManager
 import androidx.test.espresso.Espresso.onIdle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,7 +40,7 @@ class AccessibilityTestActivity : Activity() {
 
         requestWindowFeature(Window.FEATURE_NO_TITLE)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false)
+            WindowCompat.setDecorFitsSystemWindows(window, false)
             // Kotlin fanciness doesn't work here for an unknown reason, using the accessor
             // shorthand or "?." will result in a NoClassDefFoundError due to
             // kotlin.jvm.internal.Intrinsics being missing.
