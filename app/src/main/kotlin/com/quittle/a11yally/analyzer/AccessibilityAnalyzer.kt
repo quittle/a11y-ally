@@ -4,6 +4,7 @@ import android.os.Build
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import com.quittle.a11yally.BuildConfig.TAG
 import com.quittle.a11yally.lifecycle.LifecycleAccessibilityService
 
@@ -70,8 +71,9 @@ abstract class AccessibilityAnalyzer : LifecycleAccessibilityService() {
         // Recycle and clear nodes when events start
         recycleAndClearNodes()
 
+        val rootNode = getApplicationRootNode()
         val whitelist = getAppWhitelist()
-        if (whitelist !== null && !whitelist.contains(rootInActiveWindow?.packageName)) {
+        if (whitelist !== null && !whitelist.contains(rootNode?.packageName)) {
             activeListeners.iterator().forEach(AccessibilityItemEventListener::onNonWhitelistedApp)
             if (!mIsPaused) {
                 mIsPaused = true
@@ -89,13 +91,6 @@ abstract class AccessibilityAnalyzer : LifecycleAccessibilityService() {
             AccessibilityItemEventListener::onAccessibilityEventStart
         )
 
-        var rootNode: AccessibilityNodeInfo? = null
-        try {
-            // rootInActiveWindow may itself be null
-            rootNode = rootInActiveWindow
-        } catch (e: IllegalStateException) {
-            Log.w(TAG, "Unable to get rootInActiveWindow", e)
-        }
         rootNode?.let {
             iterateAccessibilityNodeInfos(it, this::onNodeEvent)
             mCachedNodes.add(it)
@@ -104,6 +99,25 @@ abstract class AccessibilityAnalyzer : LifecycleAccessibilityService() {
     }
 
     override fun onInterrupt() {}
+
+    /**
+     * The active window may be one of this app's own overlays, which would fail the whitelist
+     * check and hide the app underneath. Prefer the active application window's root.
+     */
+    private fun getApplicationRootNode(): AccessibilityNodeInfo? {
+        try {
+            val applicationWindows = windows.filter {
+                it.type == AccessibilityWindowInfo.TYPE_APPLICATION
+            }
+            val window = applicationWindows.firstOrNull { it.isActive }
+                ?: applicationWindows.firstOrNull()
+            window?.root?.let { return it }
+            return rootInActiveWindow
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "Unable to get rootInActiveWindow", e)
+            return null
+        }
+    }
 
     private fun recycleAndClearNodes() {
         // AccessibilityNodeInfo.recycle() was deprecated in API 33, where nodes are

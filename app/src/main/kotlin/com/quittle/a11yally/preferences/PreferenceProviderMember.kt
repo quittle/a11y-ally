@@ -16,7 +16,7 @@ import androidx.core.content.edit
 internal abstract class PreferenceProviderMember<T>(
     context: Context,
     private val prefKeyId: Int,
-    defaultValue: T,
+    private val defaultValue: T,
     private val getPrefValue: (
         sharedPreferences: SharedPreferences,
         prefKey: String,
@@ -51,7 +51,9 @@ internal abstract class PreferenceProviderMember<T>(
     }
 
     fun updateValue(sharedPref: SharedPreferences) {
-        mValue = getPrefValue(sharedPref, mPrefKey, mValue)
+        // Use the default, not the current value, so removing the key (or clearing all
+        // preferences) resets to the default instead of retaining the stale value.
+        mValue = getPrefValue(sharedPref, mPrefKey, defaultValue)
         mListeners.iterator().forEach { it(mValue) }
     }
 
