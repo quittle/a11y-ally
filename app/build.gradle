@@ -201,10 +201,6 @@ play {
     track = 'alpha'
 }
 
-setupAndroidSdk {
-    packages 'cmdline-tools;latest'
-}
-
 androidEmulator {
     emulator {
         includeGoogleApis true
