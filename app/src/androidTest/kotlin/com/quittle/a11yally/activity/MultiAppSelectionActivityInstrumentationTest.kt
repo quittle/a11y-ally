@@ -62,20 +62,28 @@ class MultiAppSelectionActivityInstrumentationTest {
     private val subtitle = withId(R.id.subtitle)
     private val isCheckbox = isAssignableFrom(AppCompatCheckBox::class.java)
 
+    private var scenario: ActivityScenario<MultiAppSelectionActivity>? = null
+
     @After
     fun tearDown() {
+        scenario?.close()
+        scenario = null
         clearSharedPreferences()
     }
 
     @Before
     fun setUp() {
         clearSharedPreferences()
+    }
 
-        ActivityScenario.launch(MultiAppSelectionActivity::class.java)
+    private fun launchActivity() {
+        scenario = ActivityScenario.launch(MultiAppSelectionActivity::class.java)
     }
 
     @Test
     fun selectAll() {
+        launchActivity()
+
         onView(recyclerView)
             .check(selectedDescendantsMatch(isCheckbox, allOf(isChecked(), not(isEnabled()))))
             .check(selectedDescendantsMatch(title, not(isEnabled())))
@@ -110,6 +118,7 @@ class MultiAppSelectionActivityInstrumentationTest {
     @Test
     fun checkboxStateMaintained() {
         withPreferenceProvider { setInspectAllAppsEnabled(false) }
+        launchActivity()
 
         onView(recyclerView)
             .check(selectedDescendantsMatch(isCheckbox, allOf(isNotChecked(), isEnabled())))
@@ -142,6 +151,8 @@ class MultiAppSelectionActivityInstrumentationTest {
 
     @Test
     fun searchBox() {
+        launchActivity()
+
         val expectedTitle = "System UI"
         val expectedAppId = "com.android.systemui"
         val inputMethodManager = InstrumentationRegistry.getInstrumentation().targetContext
@@ -188,6 +199,8 @@ class MultiAppSelectionActivityInstrumentationTest {
 
     @Test
     fun testAppsSortedByAppName() {
+        launchActivity()
+
         val entries = Array(100) { i ->
             var ret: CharSequence? = null
             try {
@@ -208,6 +221,7 @@ class MultiAppSelectionActivityInstrumentationTest {
         withPreferenceProvider {
             setInspectAllAppsEnabled(false)
         }
+        launchActivity()
 
         withNthEntry(0) { checkbox, title, subtitle ->
             assertFalse(checkbox.isChecked)
