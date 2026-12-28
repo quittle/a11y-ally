@@ -291,7 +291,11 @@ fun <T : Activity> launchTestActivity(clazz: KClass<T>): T {
  * Blocks the thread until a file has been fully created.
  */
 fun waitForFile(file: File) {
+    val deadlineMs = System.currentTimeMillis() + 30000
     while (!isFileClosed(file)) {
+        if (System.currentTimeMillis() > deadlineMs) {
+            fail<Nothing>("Timed out waiting for file to be closed: $file")
+        }
         onIdle()
     }
     onIdle()
@@ -300,7 +304,13 @@ fun waitForFile(file: File) {
 fun waitForJsonArrayFile(file: File) {
     waitForFile(file)
 
+    val deadlineMs = System.currentTimeMillis() + 30000
     while (!isFileJsonArray(file)) {
+        if (System.currentTimeMillis() > deadlineMs) {
+            fail<Nothing>(
+                "Timed out waiting for JSON array file: $file exists=${file.exists()}"
+            )
+        }
         onIdle()
     }
 }
@@ -325,7 +335,7 @@ private fun isFileClosed(file: File): Boolean {
     }
 }
 
-fun runShellCommand(command: String) {
+fun runShellCommand(command: String): String {
     val instrumentation = InstrumentationRegistry.getInstrumentation()
     // On API level 24, even though it technically supports instrumentation.getUiAutomation(int),
     // it does not work so this workaround is necessary to allow it to start accessibility services.
@@ -340,6 +350,7 @@ fun runShellCommand(command: String) {
         if (output.isNotEmpty()) {
             Log.d("cmd", output)
         }
+        return output
     } else {
         val uiAutomation = if (Build.VERSION.SDK_INT < 24) {
             // Commands to enable an accessibility service below API version 24 won't work.
@@ -352,10 +363,9 @@ fun runShellCommand(command: String) {
         // If the file descriptor isn't read and closed, an I/O error crashes the tests so it must
         // be read fully and closed after. This has the added benefit of ensuring the command runs
         // completely before this function returns.
-        ParcelFileDescriptor.AutoCloseInputStream(pfd).use {
-            val bytes = ByteArray(1024)
-            while (it.read(bytes) != -1) {
-                Log.d("cmd", bytes.toString(StandardCharsets.UTF_8))
+        return ParcelFileDescriptor.AutoCloseInputStream(pfd).use { stream ->
+            stream.readBytes().toString(StandardCharsets.UTF_8).also {
+                Log.d("cmd", it)
             }
         }
     }
