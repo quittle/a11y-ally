@@ -42,14 +42,21 @@ class A11yAllyAccessibilityAnalyzer : AccessibilityAnalyzer(), OnSharedPreferenc
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
         when (key) {
-            prefServiceEnabled -> {
-                if (sharedPreferences.getBoolean(prefServiceEnabled, false)) {
-                    resumeListeners()
-                } else {
-                    pauseListeners()
-                }
+            // A null key means preferences were cleared (SDK 30+), so re-read everything.
+            null -> {
+                updateServiceEnabled(sharedPreferences)
+                updateAppWhitelist(sharedPreferences)
             }
+            prefServiceEnabled -> updateServiceEnabled(sharedPreferences)
             prefEnabledApps, prefEnableAllApps -> updateAppWhitelist(sharedPreferences)
+        }
+    }
+
+    private fun updateServiceEnabled(preferences: SharedPreferences) {
+        if (preferences.getBoolean(prefServiceEnabled, false)) {
+            resumeListeners()
+        } else {
+            pauseListeners()
         }
     }
 
@@ -62,11 +69,7 @@ class A11yAllyAccessibilityAnalyzer : AccessibilityAnalyzer(), OnSharedPreferenc
         PreferenceManager.getDefaultSharedPreferences(this).apply {
             registerOnSharedPreferenceChangeListener(this@A11yAllyAccessibilityAnalyzer)
             updateAppWhitelist(this)
-            if (getBoolean(prefServiceEnabled, false)) {
-                resumeListeners()
-            } else {
-                pauseListeners()
-            }
+            updateServiceEnabled(this)
         }
 
         sServiceInstance = this
