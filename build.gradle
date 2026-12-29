@@ -5,7 +5,7 @@ buildscript {
         KOTLIN_VERSION = '2.2.10'
         ANDROID_GRADLE_VERSION = '8.10.0'
         JUNIT_VERSION = '5.9.1'
-        QUALITY_TOOLS_VERSION = '0.22.0'
+        QUALITY_TOOLS_VERSION = '0.24.0'
 
         IS_IN_CI = 'true' == System.getenv('CI')
         IS_CI_RELEASE = 'true' == System.getenv('IS_CI_RELEASE')
