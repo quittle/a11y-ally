@@ -202,9 +202,14 @@ play {
 }
 
 androidEmulator {
+    headless IS_IN_CI
+    if (IS_IN_CI) {
+        additionalEmulatorArguments '-gpu', 'swiftshader_indirect', '-no-boot-anim', '-no-snapshot'
+    }
     emulator {
         includeGoogleApis true
         device 'Nexus 4'
+        abi IS_IN_CI ? 'x86_64' : 'x86'
     }
 }
 
