@@ -5,7 +5,7 @@
             "android.widget.FrameLayout",
             "android.widget.Button"
         ],
-        "packageName": "com.quittle.a11yally.test",
+        "packageName": "com.quittle.a11yally.debug",
         "text": "text",
         "issues": [
             "SmallTouchTarget"
@@ -17,7 +17,7 @@
             "android.widget.FrameLayout",
             "android.widget.Button"
         ],
-        "packageName": "com.quittle.a11yally.test",
+        "packageName": "com.quittle.a11yally.debug",
         "issues": [
             "UnlabeledNode"
         ]
