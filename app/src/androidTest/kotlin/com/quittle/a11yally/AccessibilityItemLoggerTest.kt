@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.app.UiAutomation
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import androidx.test.core.app.ActivityScenario
@@ -105,33 +107,42 @@ class AccessibilityItemLoggerTest {
 
         onIdle()
 
-        startRecording()
-
         val scenario = ActivityScenario.launch(AccessibilityTestActivity::class.java)
 
-        // Wait for the delayed content to actually be on screen rather than assuming
-        // fixed sleeps are long enough on a slow emulator. UiAutomation must not suppress
-        // accessibility services, or the service under test would stop receiving events.
+        // Wait for the content to be on screen at its final position rather than assuming
+        // fixed sleeps are long enough on a slow emulator. Recording only starts after
+        // this, so the transient offset position while the status bar hides is not
+        // captured. UiAutomation must not suppress accessibility services, or the
+        // service under test would stop receiving events.
         val uiAutomation = InstrumentationRegistry.getInstrumentation()
             .getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        fun contentNode() = uiAutomation.rootInActiveWindow
+            ?.findAccessibilityNodeInfosByText("text")
+            ?.firstOrNull()
         val deadlineMs = System.currentTimeMillis() + 30000
-        var contentVisible = false
-        while (!contentVisible && System.currentTimeMillis() < deadlineMs) {
-            contentVisible = uiAutomation.rootInActiveWindow
-                ?.findAccessibilityNodeInfosByText("text")
-                ?.isNotEmpty() == true
-            if (!contentVisible) {
+        var contentSettled = false
+        while (!contentSettled && System.currentTimeMillis() < deadlineMs) {
+            val bounds = Rect()
+            contentNode()?.getBoundsInScreen(bounds)
+            contentSettled = bounds.top == 0 && bounds.height() == 50
+            if (!contentSettled) {
                 sleep(250)
             }
         }
         assertTrue(
-            contentVisible,
+            contentSettled,
             "rootPackage=" + uiAutomation.rootInActiveWindow?.packageName
         )
 
-        // It is up to the OS to send accessibility events, which do not have a guaranteed
-        // "frame rate". Wait until at least one should get triggered.
-        sleep(4000)
+        startRecording()
+
+        // Any accessibility event in the activity triggers a full scan. Click repeatedly
+        // so at least one event lands after the asynchronous start-recording intent is
+        // handled; duplicate scans record identical outputs.
+        repeat(8) {
+            contentNode()?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            sleep(500)
+        }
         onIdle()
 
         stopRecording()

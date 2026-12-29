@@ -136,8 +136,9 @@ fun enableAccessibilityService() {
             targetPackageName() + "/" + A11yAllyAccessibilityAnalyzer::class.qualifiedName
     )
 
-    // Depending on the OS version, enabling the service may be asynchronous
-    val maxWaitMs = 1000
+    // Depending on the OS version, enabling the service may be asynchronous, and
+    // binding can take well over a second on a slow emulator.
+    val maxWaitMs = 30000
     val pollingDelayMs = 100L
     for (i in 0..(maxWaitMs / pollingDelayMs)) {
         if (isA11yAllyAccessibilityAnalyzerRunning()) {

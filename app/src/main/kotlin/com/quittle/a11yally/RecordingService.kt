@@ -28,7 +28,9 @@ class RecordingService : android.app.IntentService(RecordingService::javaClass.n
             STOP_RECORDING_INTENT_ACTION -> stopRecording()
             else -> Log.w(TAG, "Unsupported action received: $action")
         }
-        stopSelf()
+        // No stopSelf() here: IntentService stops itself once the queue drains, and
+        // stopping unconditionally would discard a queued stop-recording intent sent
+        // immediately after the start intent.
     }
 
     private fun startRecording() {
